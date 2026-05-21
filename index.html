@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تنبيه صوتي لميم كوين سولانا - حفظ تلقائي</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2f;
+      --panel2: #18223c;
+      --text: #eef3ff;
+      --muted: #98a8cf;
+      --primary: #4fd1c5;
+      --primary2: #1fb6ff;
+      --danger: #ff6b6b;
+      --warn: #ffd38a;
+      --ok: #9cffc7;
+      --border: rgba(255,255,255,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(79,209,197,.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(31,182,255,.12), transparent 22%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { width: min(1180px, calc(100% - 20px)); margin: 18px auto 40px; }
+    .box, .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.25);
+      backdrop-filter: blur(8px);
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(24px, 4vw, 38px); margin-bottom: 8px; }
+    .sub { color: var(--muted); line-height: 1.7; }
+    .top-grid, .actions, .cards, .stats, .inline-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .top-grid { grid-template-columns: 1.1fr .7fr .7fr .8fr; margin-top: 16px; }
+    .actions { grid-template-columns: repeat(5, 1fr); margin-top: 14px; }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+    .inline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 7px; }
+    input, select, button, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    button { cursor: pointer; font-weight: 700; }
+    .primary { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #041018; border: none; }
+    .secondary { background: var(--panel2); }
+    .danger { background: rgba(255,107,107,.14); color: #ffdede; }
+    .pillbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .card-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .name { font-size: 21px; font-weight: 800; }
+    .tag {
+      padding: 6px 10px; border-radius: 999px; font-size: 12px;
+      background: rgba(79,209,197,.14); color: #bcfff9; border: 1px solid rgba(79,209,197,.22);
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat small { display: block; color: var(--muted); margin-bottom: 4px; }
+    .stat strong { font-size: 17px; }
+    .meta { color: var(--muted); font-size: 12px; line-height: 1.7; word-break: break-word; margin-top: 10px; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: #ffb7b7; }
+    .saved { color: #aee8ff; }
+    a { color: #8be9ff; text-decoration: none; }
+    @media (max-width: 860px) {
+      .top-grid, .actions, .cards, .stats, .inline-grid { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 14px, 1180px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="box">
+      <h1>تنبيه صوتي لعملات الميم كوين</h1>
+      <p class="sub">هذه النسخة تحفظ تلقائياً الأهداف والعناوين والاتجاهات وإعدادات الصفحة داخل المتصفح باستخدام localStorage، لذلك عند إغلاق الصفحة وفتحها مرة أخرى تبقى بياناتك كما هي على نفس الجهاز والمتصفح.</p>
+
+      <div class="top-grid">
+        <div>
+          <label for="voiceLang">لغة الصوت</label>
+          <select id="voiceLang">
+            <option value="ar-SA">العربية</option>
+            <option value="en-US">English</option>
+          </select>
+        </div>
+        <div>
+          <label for="intervalSec">التحديث كل كم ثانية</label>
+          <input id="intervalSec" type="number" min="5" value="12" />
+        </div>
+        <div>
+          <label for="defaultDirection">الاتجاه الافتراضي</label>
+          <select id="defaultDirection">
+            <option value="above">أعلى من الهدف</option>
+            <option value="below">أقل من الهدف</option>
+          </select>
+        </div>
+        <div>
+          <label for="siteTitle">اسم الصفحة</label>
+          <input id="siteTitle" value="تنبيه صوتي لعملات الميم كوين" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="reloadTokens">تحميل الأزواج</button>
+        <button class="secondary" id="startBtn">بدء المراقبة</button>
+        <button class="danger" id="stopBtn">إيقاف</button>
+        <button class="secondary" id="testVoiceBtn">تجربة الصوت</button>
+        <button class="danger" id="resetBtn">حذف الحفظ</button>
+      </div>
+
+      <div class="pillbar">
+        <div class="pill" id="engineState">الحالة: متوقف</div>
+        <div class="pill" id="lastCheck">آخر تحديث: —</div>
+        <div class="pill" id="voiceState">الصوت: جاهز</div>
+        <div class="pill saved" id="saveState">الحفظ: جاهز</div>
+      </div>
+    </section>
+
+    <section class="cards" id="cards"></section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'meme-alert-settings-v2';
+
+    const DEFAULT_TOKENS = [
+      { key: 'sol', label: 'sol', address: 'jk1T35eWK41MBMM8AWoYVaNbjHEEQzMDetTsfnqpump', target: '', direction: 'above' },
+      { key: 'elon', label: 'elon', address: '2akXpuyFXAVN5YofZpZMfBp2Vxognpmv9NooBMuHpump', target: '', direction: 'above' },
+      { key: 'aliens', label: 'aliens', address: 'F5tfztTnE4sYsMhZT5KrFpWvHmYSfJZoRjCuxKPbpump', target: '', direction: 'above' },
+      { key: 'wojack', label: 'wojack', address: '8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump', target: '', direction: 'above' },
+      { key: 'pigeon', label: 'pigeon', address: '4fSWEw2wbYEUCcMtitzmeGUfqinoafXxkhqZrA9Gpump', target: '', direction: 'above' },
+      { key: 'goyim', label: 'goyim', address: '9S8edqWxoWz5LYLnxWUmWBJnePg35WfdYQp7HQkUpump', target: '', direction: 'above' },
+      { key: 'clude', label: 'clude', address: 'AWGCDT2gd8JadbYbYyZy1iKxfWokPNgrEQoU24zUpump', target: '', direction: 'above' }
+    ];
+
+    const state = { timer: null, items: [], savingTimer: null };
+    const $ = (s, p = document) => p.querySelector(s);
+
+    function fmtNum(v, max = 10) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '—';
+      if (n >= 1) return n.toLocaleString('en-US', { maximumFractionDigits: 6 });
+      return n.toLocaleString('en-US', { maximumFractionDigits: max });
+    }
+
+    function fmtCompact(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '—';
+      return n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 });
+    }
+
+    function pickVoice(lang) {
+      const voices = speechSynthesis.getVoices();
+      return voices.find(v => v.lang === lang)
+        || voices.find(v => v.lang.startsWith(lang.split('-')[0]))
+        || voices[0]
+        || null;
+    }
+
+    function speak(text) {
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = $('#voiceLang').value;
+        const voice = pickVoice(u.lang);
+        if (voice) u.voice = voice;
+        u.rate = 1;
+        speechSynthesis.speak(u);
+        $('#voiceState').textContent = 'الصوت: يعمل';
+      } catch (e) {
+        $('#voiceState').textContent = 'الصوت: تعذر التشغيل';
+      }
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function snapshot() {
+      return {
+        siteTitle: $('#siteTitle').value,
+        voiceLang: $('#voiceLang').value,
+        intervalSec: $('#intervalSec').value,
+        defaultDirection: $('#defaultDirection').value,
+        tokens: state.items.map(({ card, token }) => ({
+          key: token.key,
+          label: token.label,
+          address: $('.address', card).value.trim(),
+          target: $('.target', card).value.trim(),
+          direction: $('.direction', card).value
+        }))
+      };
+    }
+
+    function saveNow() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
+        $('#saveState').textContent = `الحفظ: تم ${new Date().toLocaleTimeString('ar-SA')}`;
+      } catch {
+        $('#saveState').textContent = 'الحفظ: فشل';
+      }
+    }
+
+    function saveSoon() {
+      clearTimeout(state.savingTimer);
+      $('#saveState').textContent = 'الحفظ: جاري...';
+      state.savingTimer = setTimeout(saveNow, 250);
+    }
+
+    function mergeTokens(savedTokens) {
+      const map = new Map((savedTokens || []).map(t => [t.key, t]));
+      return DEFAULT_TOKENS.map(token => ({ ...token, ...(map.get(token.key) || {}) }));
+    }
+
+    function applyGlobalSettings(saved) {
+      if (!saved) return;
+      if (saved.siteTitle) {
+        $('#siteTitle').value = saved.siteTitle;
+        document.title = saved.siteTitle;
+      }
+      if (saved.voiceLang) $('#voiceLang').value = saved.voiceLang;
+      if (saved.intervalSec) $('#intervalSec').value = saved.intervalSec;
+      if (saved.defaultDirection) $('#defaultDirection').value = saved.defaultDirection;
+    }
+
+    function cardHtml(token) {
+      return `
+        <article class="card" data-key="${token.key}">
+          <div class="card-title">
+            <div>
+              <div class="name">${token.label}</div>
+              <div class="meta nameLine">—</div>
+            </div>
+            <div class="tag">solana</div>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><small>السعر</small><strong class="price">—</strong></div>
+            <div class="stat"><small>السيولة</small><strong class="liquidity">—</strong></div>
+            <div class="stat"><small>تغير 5 دقائق</small><strong class="change">—</strong></div>
+            <div class="stat"><small>الحالة</small><strong class="status warn">بانتظار التحميل</strong></div>
+          </div>
+
+          <div class="inline-grid">
+            <div>
+              <label>عنوان العقد</label>
+              <input class="address" value="${token.address || ''}" />
+            </div>
+            <div>
+              <label>السعر الهدف</label>
+              <input class="target" type="number" step="any" placeholder="0.00001" value="${token.target || ''}" />
+            </div>
+          </div>
+
+          <div class="inline-grid">
+            <div>
+              <label>اتجاه التنبيه</label>
+              <select class="direction">
+                <option value="above">أعلى من</option>
+                <option value="below">أقل من</option>
+              </select>
+            </div>
+            <div>
+              <label>أزرار سريعة</label>
+              <div class="actions" style="grid-template-columns:1fr 1fr; margin-top:0;">
+                <button class="secondary refreshBtn">تحديث الآن</button>
+                <button class="secondary testBtn">تجربة صوت</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta pairLine"></div>
+          <div class="meta addrLine"></div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const saved = loadSaved();
+      applyGlobalSettings(saved);
+      const tokens = mergeTokens(saved?.tokens);
+      const cards = $('#cards');
+      cards.innerHTML = tokens.map(cardHtml).join('');
+      state.items = [...cards.children].map((card, i) => ({ token: structuredClone(tokens[i]), card, alerted: false, pair: null }));
+
+      state.items.forEach(({ card, token }) => {
+        $('.direction', card).value = token.direction || $('#defaultDirection').value;
+        $('.refreshBtn', card).addEventListener('click', async () => { await refreshOne(card); saveSoon(); });
+        $('.testBtn', card).addEventListener('click', () => {
+          const name = $('.name', card)?.textContent || 'العملة';
+          const price = $('.price', card)?.textContent || 'غير متوفر';
+          speak(`تنبيه تجريبي. ${name}. السعر الحالي ${price}`);
+        });
+        $('.address', card).addEventListener('input', () => { $('.status', card).textContent = 'تم تعديل العنوان'; state.items.find(x => x.card === card).alerted = false; saveSoon(); });
+        $('.target', card).addEventListener('input', () => { state.items.find(x => x.card === card).alerted = false; saveSoon(); });
+        $('.direction', card).addEventListener('change', () => { state.items.find(x => x.card === card).alerted = false; saveSoon(); });
+      });
+
+      $('#siteTitle').addEventListener('input', () => { document.title = $('#siteTitle').value || 'تنبيه العملات'; saveSoon(); });
+      $('#voiceLang').addEventListener('change', saveSoon);
+      $('#intervalSec').addEventListener('input', saveSoon);
+      $('#defaultDirection').addEventListener('change', saveSoon);
+    }
+
+    async function fetchTokenPairs(addresses) {
+      const url = `https://api.dexscreener.com/latest/dex/tokens/${addresses.join(',')}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('API error');
+      return await res.json();
+    }
+
+    function bestPairForAddress(pairs, address) {
+      const list = (pairs || []).filter(p => p.chainId === 'solana' && ((p.baseToken && p.baseToken.address === address) || (p.quoteToken && p.quoteToken.address === address)));
+      list.sort((a, b) => Number(b.liquidity?.usd || 0) - Number(a.liquidity?.usd || 0));
+      return list[0] || null;
+    }
+
+    function fillCard(card, pair, address) {
+      if (!pair) {
+        $('.nameLine', card).textContent = 'لم يتم العثور على زوج';
+        $('.price', card).textContent = '—';
+        $('.liquidity', card).textContent = '—';
+        $('.change', card).textContent = '—';
+        $('.status', card).textContent = 'زوج غير موجود';
+        $('.status', card).className = 'status err';
+        $('.pairLine', card).textContent = '';
+        $('.addrLine', card).textContent = `العقد: ${address}`;
+        return;
+      }
+      const base = pair.baseToken || {};
+      $('.nameLine', card).textContent = `${base.name || ''} ${base.symbol ? '(' + base.symbol + ')' : ''}`.trim() || 'تم التعرف على التوكن';
+      $('.price', card).textContent = pair.priceUsd ? '$' + fmtNum(pair.priceUsd) : '—';
+      $('.liquidity', card).textContent = pair.liquidity?.usd ? '$' + fmtCompact(pair.liquidity.usd) : '—';
+      $('.change', card).textContent = pair.priceChange?.m5 != null ? `${pair.priceChange.m5}%` : '—';
+      $('.status', card).textContent = 'تم التحميل';
+      $('.status', card).className = 'status ok';
+      $('.pairLine', card).innerHTML = pair.url ? `رابط الزوج: <a href="${pair.url}" target="_blank" rel="noopener noreferrer">فتح DEX Screener</a>` : '';
+      $('.addrLine', card).textContent = `العقد: ${address}`;
+    }
+
+    async function loadAllPairs() {
+      $('#engineState').textContent = 'الحالة: جاري تحميل الأزواج';
+      const addresses = state.items.map(({ card }) => $('.address', card).value.trim()).filter(Boolean);
+      try {
+        const data = await fetchTokenPairs(addresses);
+        for (const item of state.items) {
+          const address = $('.address', item.card).value.trim();
+          const pair = bestPairForAddress(data.pairs, address);
+          item.pair = pair;
+          fillCard(item.card, pair, address);
+        }
+        $('#engineState').textContent = 'الحالة: جاهز';
+        $('#lastCheck').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')}`;
+        saveSoon();
+      } catch (e) {
+        $('#engineState').textContent = 'الحالة: خطأ في التحميل';
+      }
+    }
+
+    async function refreshOne(card) {
+      const address = $('.address', card).value.trim();
+      if (!address) return;
+      $('.status', card).textContent = 'جاري التحديث';
+      $('.status', card).className = 'status warn';
+      try {
+        const data = await fetchTokenPairs([address]);
+        const pair = bestPairForAddress(data.pairs, address);
+        const item = state.items.find(x => x.card === card);
+        item.pair = pair;
+        fillCard(card, pair, address);
+        checkAlert(item);
+        $('#lastCheck').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')}`;
+      } catch (e) {
+        $('.status', card).textContent = 'خطأ في التحديث';
+        $('.status', card).className = 'status err';
+      }
+    }
+
+    function checkAlert(item) {
+      const { card, pair } = item;
+      if (!pair || !pair.priceUsd) return;
+      const target = Number($('.target', card).value);
+      const direction = $('.direction', card).value;
+      const price = Number(pair.priceUsd);
+      if (!Number.isFinite(target) || target <= 0) {
+        $('.status', card).textContent = 'أدخل سعر الهدف';
+        $('.status', card).className = 'status warn';
+        return;
+      }
+      const hit = direction === 'above' ? price >= target : price <= target;
+      if (hit && !item.alerted) {
+        item.alerted = true;
+        $('.status', card).textContent = 'تم التفعيل';
+        $('.status', card).className = 'status ok';
+        const title = $('.name', card).textContent;
+        speak(`تنبيه. عملة ${title} وصلت إلى ${price.toFixed(10)} دولار`);
+      } else if (!hit) {
+        item.alerted = false;
+        $('.status', card).textContent = 'لم يصل بعد';
+        $('.status', card).className = 'status warn';
+      }
+    }
+
+    async function refreshAll() {
+      $('#engineState').textContent = 'الحالة: يعمل';
+      await Promise.all(state.items.map(item => refreshOne(item.card)));
+      $('#lastCheck').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')}`;
+    }
+
+    async function startMonitoring() {
+      const sec = Math.max(5, Number($('#intervalSec').value) || 12);
+      stopMonitoring(false);
+      await refreshAll();
+      state.timer = setInterval(refreshAll, sec * 1000);
+      $('#engineState').textContent = `الحالة: يعمل كل ${sec} ثانية`;
+      speak('تم تشغيل مراقبة العملات.');
+      saveSoon();
+    }
+
+    function stopMonitoring(announce = true) {
+      if (state.timer) clearInterval(state.timer);
+      state.timer = null;
+      $('#engineState').textContent = 'الحالة: متوقف';
+      if (announce) speak('تم إيقاف المراقبة');
+    }
+
+    function resetStorage() {
+      localStorage.removeItem(STORAGE_KEY);
+      $('#saveState').textContent = 'الحفظ: تم الحذف';
+      setTimeout(() => location.reload(), 300);
+    }
+
+    speechSynthesis.onvoiceschanged = () => pickVoice($('#voiceLang').value);
+
+    render();
+    document.title = $('#siteTitle').value;
+    $('#reloadTokens').addEventListener('click', loadAllPairs);
+    $('#startBtn').addEventListener('click', startMonitoring);
+    $('#stopBtn').addEventListener('click', () => stopMonitoring(true));
+    $('#testVoiceBtn').addEventListener('click', () => speak('هذا اختبار للصوت داخل صفحة تنبيهات العملات.'));
+    $('#resetBtn').addEventListener('click', resetStorage);
+
+    loadAllPairs();
+    saveNow();
+  </script>
+</body>
+</html>
